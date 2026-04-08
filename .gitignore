@@ -1,0 +1,11 @@
+.DS_Store
+.env
+node_modules/
+dist/
+.expo/
+*.log
+frontend.out.log
+frontend.err.log
+server.out.log
+server.err.log
+mobile-template/
