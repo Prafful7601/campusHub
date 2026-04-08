@@ -1,0 +1,54 @@
+services:
+  web:
+    build:
+      context: ../mobile
+      dockerfile: Dockerfile
+    image: campushub/web:latest
+    restart: unless-stopped
+    networks:
+      - campushub
+
+  api:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    image: campushub/api:latest
+    env_file:
+      - ../backend/.env.example
+    restart: unless-stopped
+    depends_on:
+      - redis
+    ports:
+      - "4000:4000"
+    networks:
+      - campushub
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    networks:
+      - campushub
+
+  nginx:
+    image: nginx:1.27-alpine
+    depends_on:
+      - api
+      - web
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    restart: unless-stopped
+    networks:
+      - campushub
+
+networks:
+  campushub:
+    driver: bridge
+
+volumes:
+  redis_data:
