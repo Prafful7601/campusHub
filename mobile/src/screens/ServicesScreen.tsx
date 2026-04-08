@@ -4,8 +4,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '../components/Screen';
 import { SectionHeader } from '../components/SectionHeader';
 import { ShellCard } from '../components/ShellCard';
-import { LoginScreen } from './LoginScreen';
+import { mockProductsByVendorName } from '../data/mockData';
 import { createOrder, fetchVendorProducts } from '../lib/api';
+import { LoginScreen } from './LoginScreen';
 import { palette, radius, spacing } from '../theme';
 import { CampusHubData, Product, SessionUser, TabKey, UserProfile, VendorType } from '../types';
 
@@ -40,6 +41,10 @@ const serviceCopy: Record<VendorType, { icon: keyof typeof Ionicons.glyphMap; de
   },
 };
 
+function getFallbackProducts(vendorName: string): Product[] {
+  return mockProductsByVendorName[vendorName] ?? [];
+}
+
 export function ServicesScreen({
   data,
   onSelectTab,
@@ -56,6 +61,7 @@ export function ServicesScreen({
   const [selectedItems, setSelectedItems] = useState<Record<string, number>>({});
   const [isLoadingProducts, setIsLoadingProducts] = useState(false);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
+  const [catalogSource, setCatalogSource] = useState<'live' | 'demo'>('live');
 
   const grouped = ['canteen', 'hostel_store', 'print_shop', 'pharmacy'].map((type) => ({
     type: type as VendorType,
@@ -73,16 +79,25 @@ export function ServicesScreen({
   }, 0);
 
   async function handleSelectVendor(vendorId: string) {
+    const vendor = data.vendors.find((item) => item.id === vendorId) ?? null;
     setSelectedVendorId(vendorId);
     setActionMessage(null);
     setIsLoadingProducts(true);
+
     try {
       const nextProducts = await fetchVendorProducts(vendorId);
-      setProducts(nextProducts);
+      if (nextProducts.length > 0) {
+        setProducts(nextProducts);
+        setCatalogSource('live');
+      } else {
+        setProducts(getFallbackProducts(vendor?.name ?? ''));
+        setCatalogSource('demo');
+      }
       setSelectedItems({});
     } catch {
-      setProducts([]);
-      setActionMessage('Could not load products for this vendor right now.');
+      setProducts(getFallbackProducts(vendor?.name ?? ''));
+      setCatalogSource('demo');
+      setActionMessage('Showing the demo catalog while live products load.');
     } finally {
       setIsLoadingProducts(false);
     }
@@ -99,6 +114,11 @@ export function ServicesScreen({
   }
 
   async function handlePlaceOrder() {
+    if (catalogSource === 'demo') {
+      setActionMessage('This vendor is showing demo items only. Seed the backend catalog to place a real order.');
+      return;
+    }
+
     if (!accessToken || !profile?.zone?.id || !selectedVendor) {
       setActionMessage('Please sign in with the demo account before placing an order.');
       return;
@@ -163,7 +183,7 @@ export function ServicesScreen({
               <View style={styles.serviceMeta}>
                 <Text style={styles.serviceName}>{vendor.name}</Text>
                 <Text style={styles.serviceInfo}>
-                  {vendor.zone?.name ?? 'Campus'} · Delivery fee ₹{vendor.deliveryFee} · Prep {vendor.averagePrepMinutes} min
+                  {(vendor.zone?.name ?? 'Campus') + ' - Delivery fee Rs ' + vendor.deliveryFee + ' - Prep ' + vendor.averagePrepMinutes + ' min'}
                 </Text>
               </View>
               <View style={[styles.serviceBadge, vendor.isOpen ? styles.badgeOpen : styles.badgeClosed]}>
@@ -175,19 +195,24 @@ export function ServicesScreen({
       ))}
 
       {!sessionUser ? (
-        <LoginScreen
-          error={authError}
-          isAuthenticating={isAuthenticating}
-          onLogin={onLogin}
-        />
+        <LoginScreen error={authError} isAuthenticating={isAuthenticating} onLogin={onLogin} />
       ) : null}
 
       {selectedVendor ? (
         <ShellCard>
           <Text style={styles.copilotTitle}>{selectedVendor.name}</Text>
           <Text style={styles.copilotText}>
-            {selectedVendor.zone?.name ?? 'Campus'} · Wallet checkout · Delivering to {profile?.zone?.name ?? 'your zone'}
+            {(selectedVendor.zone?.name ?? 'Campus') +
+              ' - ' +
+              (catalogSource === 'live' ? 'Live wallet checkout' : 'Demo catalog preview') +
+              ' - Delivering to ' +
+              (profile?.zone?.name ?? 'your zone')}
           </Text>
+          {catalogSource === 'demo' ? (
+            <Text style={styles.demoHint}>
+              You can browse this made-up menu immediately. Real ordering is enabled once the seeded backend catalog is available.
+            </Text>
+          ) : null}
           {isLoadingProducts ? <Text style={styles.emptyText}>Loading products...</Text> : null}
           {!isLoadingProducts && products.length === 0 ? (
             <Text style={styles.emptyText}>No products were returned for this vendor.</Text>
@@ -197,8 +222,9 @@ export function ServicesScreen({
               <View style={styles.productMeta}>
                 <Text style={styles.serviceName}>{product.name}</Text>
                 <Text style={styles.serviceInfo}>
-                  {product.category} · ₹{product.price}
+                  {product.category + ' - Rs ' + product.price}
                 </Text>
+                {product.description ? <Text style={styles.productDescription}>{product.description}</Text> : null}
               </View>
               <View style={styles.quantityControls}>
                 <Pressable onPress={() => updateQuantity(product.id, -1)} style={styles.quantityButton}>
@@ -212,9 +238,15 @@ export function ServicesScreen({
             </View>
           ))}
           <View style={styles.checkoutRow}>
-            <Text style={styles.checkoutAmount}>Total: ₹{orderTotal.toFixed(2)}</Text>
-            <Pressable onPress={() => void handlePlaceOrder()} style={styles.copilotButton}>
-              <Text style={styles.copilotButtonText}>Place wallet order</Text>
+            <Text style={styles.checkoutAmount}>Total: Rs {orderTotal.toFixed(2)}</Text>
+            <Pressable
+              disabled={catalogSource === 'demo'}
+              onPress={() => void handlePlaceOrder()}
+              style={[styles.copilotButton, catalogSource === 'demo' ? styles.disabledButton : null]}
+            >
+              <Text style={styles.copilotButtonText}>
+                {catalogSource === 'demo' ? 'Live ordering unavailable' : 'Place wallet order'}
+              </Text>
             </Pressable>
           </View>
           {actionMessage ? <Text style={styles.actionMessage}>{actionMessage}</Text> : null}
@@ -224,7 +256,7 @@ export function ServicesScreen({
       <ShellCard>
         <Text style={styles.copilotTitle}>Need the app to decide for you?</Text>
         <Text style={styles.copilotText}>
-          Campus Copilot can turn vague requests like “get me dinner near the library” into the fastest action path.
+          Campus Copilot can turn vague requests like "get me dinner near the library" into the fastest action path.
         </Text>
         <Pressable onPress={() => onSelectTab('assistant')} style={styles.copilotButton}>
           <Text style={styles.copilotButtonText}>Open Campus Copilot</Text>
@@ -309,6 +341,11 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 20,
   },
+  demoHint: {
+    color: palette.amber,
+    fontSize: 13,
+    lineHeight: 19,
+  },
   productRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -321,6 +358,11 @@ const styles = StyleSheet.create({
   productMeta: {
     flex: 1,
     gap: 4,
+  },
+  productDescription: {
+    color: palette.cloudMuted,
+    fontSize: 12,
+    lineHeight: 18,
   },
   quantityControls: {
     flexDirection: 'row',
@@ -363,6 +405,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
+  },
+  disabledButton: {
+    opacity: 0.55,
   },
   copilotButtonText: {
     color: palette.cloud,

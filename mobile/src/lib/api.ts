@@ -46,6 +46,7 @@ async function request<T>(
     },
     body: options?.body ? JSON.stringify(options.body) : undefined,
   });
+
   if (!response.ok) {
     throw new Error(`Request failed with status ${response.status}`);
   }
@@ -70,7 +71,10 @@ export async function fetchVendorProducts(vendorId: string): Promise<Product[]> 
   return request<Product[]>(`/v1/vendors/${vendorId}/products`);
 }
 
-export async function login(email: string, password: string): Promise<{
+export async function login(
+  email: string,
+  password: string,
+): Promise<{
   accessToken: string;
   user: SessionUser;
 }> {
@@ -114,7 +118,7 @@ export async function fetchOrders(token: string): Promise<OrderSnapshot[]> {
           ? `Delivery ${String(order.delivery.status).replace(/_/g, ' ')}`
           : String(order.status).replace(/_/g, ' '),
     status: String(order.status).replace(/_/g, ' '),
-    amount: `₹${order.total}`,
+    amount: `Rs ${order.total}`,
   }));
 }
 

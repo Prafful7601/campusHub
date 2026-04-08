@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '../components/Screen';
 import { SectionHeader } from '../components/SectionHeader';
 import { ShellCard } from '../components/ShellCard';
+import { mockProductsByVendorName } from '../data/mockData';
 import { palette, radius, spacing } from '../theme';
 import { CampusHubData, TabKey } from '../types';
 
@@ -17,6 +18,13 @@ const vendorTypeLabel: Record<string, string> = {
   print_shop: 'Print',
   pharmacy: 'Pharmacy',
 };
+
+const featuredHighlights = [
+  { vendorName: 'Night Owl Canteen', itemName: 'Peri Peri Wrap Combo' },
+  { vendorName: 'Hostel Essentials', itemName: 'Notebook Pack' },
+  { vendorName: 'PrintSprint Studio', itemName: 'Spiral Binding' },
+  { vendorName: 'Campus Medico', itemName: 'Cold and Flu Relief Kit' },
+];
 
 export function HomeScreen({ data, onSelectTab }: HomeScreenProps) {
   return (
@@ -66,6 +74,27 @@ export function HomeScreen({ data, onSelectTab }: HomeScreenProps) {
         ))}
       </View>
 
+      <SectionHeader title="Featured today" subtitle="A made-up but usable lineup across the core campus services." />
+      {featuredHighlights.map((highlight) => {
+        const product = mockProductsByVendorName[highlight.vendorName]?.find((item) => item.name === highlight.itemName);
+        if (!product) {
+          return null;
+        }
+
+        return (
+          <ShellCard key={`${highlight.vendorName}-${highlight.itemName}`}>
+            <View style={styles.orderRow}>
+              <View>
+                <Text style={styles.orderTitle}>{product.name}</Text>
+                <Text style={styles.orderMeta}>{highlight.vendorName}</Text>
+              </View>
+              <Text style={styles.orderAmount}>Rs {product.price}</Text>
+            </View>
+            <Text style={styles.vendorTag}>{product.description ?? 'Campus service favorite'}</Text>
+          </ShellCard>
+        );
+      })}
+
       <SectionHeader title="Open now" subtitle="Fastest moving services students can use immediately." />
       {data.vendors.slice(0, 4).map((vendor) => (
         <ShellCard key={vendor.id}>
@@ -73,7 +102,12 @@ export function HomeScreen({ data, onSelectTab }: HomeScreenProps) {
             <View style={styles.vendorMeta}>
               <Text style={styles.vendorName}>{vendor.name}</Text>
               <Text style={styles.vendorDetails}>
-                {vendorTypeLabel[vendor.type]} · {vendor.zone?.name ?? 'Campus'} · {vendor.averagePrepMinutes} min prep
+                {(vendorTypeLabel[vendor.type] ?? 'Service') +
+                  ' - ' +
+                  (vendor.zone?.name ?? 'Campus') +
+                  ' - ' +
+                  vendor.averagePrepMinutes +
+                  ' min prep'}
               </Text>
             </View>
             <View style={[styles.statusPill, vendor.isOpen ? styles.openPill : styles.closedPill]}>
@@ -85,6 +119,12 @@ export function HomeScreen({ data, onSelectTab }: HomeScreenProps) {
       ))}
 
       <SectionHeader title="In motion" subtitle="Your current service timeline." />
+      {data.activeOrders.length === 0 ? (
+        <ShellCard>
+          <Text style={styles.orderTitle}>No live orders yet</Text>
+          <Text style={styles.orderMeta}>Jump into Services to place your first canteen, store, print, or pharmacy request.</Text>
+        </ShellCard>
+      ) : null}
       {data.activeOrders.map((order) => (
         <ShellCard key={order.id}>
           <View style={styles.orderRow}>

@@ -31,6 +31,15 @@ export function OrdersScreen({ data, accessToken, onLogin, authError, isAuthenti
         />
       ) : null}
 
+      {accessToken && data.activeOrders.length === 0 ? (
+        <ShellCard>
+          <Text style={styles.orderTitle}>Nothing is in motion yet.</Text>
+          <Text style={styles.orderVendor}>
+            Place a meal, store, print, or pharmacy order from the Services tab and it will appear here.
+          </Text>
+        </ShellCard>
+      ) : null}
+
       {data.activeOrders.map((order, index) => (
         <ShellCard key={order.id}>
           <View style={styles.row}>

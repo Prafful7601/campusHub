@@ -221,26 +221,184 @@ async function seed() {
   const vendorBySlug = new Map(seededVendors.map((vendor) => [vendor.slug, vendor]));
 
   const productSeeds = [
-    ['night-owl-canteen', 'Peri Peri Wrap Combo', 'Combos', '162.00'],
-    ['night-owl-canteen', 'Masala Maggie Bowl', 'Quick Bites', '79.00'],
-    ['night-owl-canteen', 'Cold Coffee', 'Beverages', '55.00'],
-    ['hostel-essentials', 'Notebook Pack', 'Stationery', '95.00'],
-    ['hostel-essentials', 'Instant Noodles', 'Groceries', '35.00'],
-    ['hostel-essentials', 'Toothpaste', 'Daily Essentials', '60.00'],
-    ['printsprint-studio', 'A4 Black & White Print', 'Print', '2.00'],
-    ['printsprint-studio', 'A4 Color Print', 'Print', '10.00'],
-    ['campus-medico', 'Paracetamol Strip', 'Medicines', '28.00'],
-    ['campus-medico', 'Bandage Roll', 'First Aid', '45.00'],
+    {
+      vendorSlug: 'night-owl-canteen',
+      name: 'Peri Peri Wrap Combo',
+      category: 'Combos',
+      price: '162.00',
+      description: 'Chicken wrap, salted fries, and a canned drink.',
+    },
+    {
+      vendorSlug: 'night-owl-canteen',
+      name: 'Masala Maggie Bowl',
+      category: 'Quick Bites',
+      price: '79.00',
+      description: 'Loaded instant noodles with veggies and masala seasoning.',
+    },
+    {
+      vendorSlug: 'night-owl-canteen',
+      name: 'Cold Coffee',
+      category: 'Beverages',
+      price: '55.00',
+      description: 'Creamy cold coffee for evening study sessions.',
+    },
+    {
+      vendorSlug: 'night-owl-canteen',
+      name: 'Paneer Rice Bowl',
+      category: 'Meals',
+      price: '145.00',
+      description: 'Paneer gravy, herbed rice, and salad.',
+    },
+    {
+      vendorSlug: 'night-owl-canteen',
+      name: 'Loaded Veg Sandwich',
+      category: 'Quick Bites',
+      price: '95.00',
+      description: 'Toasted sandwich with cheese, veggies, and green chutney.',
+    },
+    {
+      vendorSlug: 'night-owl-canteen',
+      name: 'Oreo Milkshake',
+      category: 'Beverages',
+      price: '89.00',
+      description: 'Thick Oreo shake with chocolate drizzle.',
+    },
+    {
+      vendorSlug: 'night-owl-canteen',
+      name: 'Chicken Burger Meal',
+      category: 'Combos',
+      price: '189.00',
+      description: 'Burger, peri fries, and a soft drink.',
+    },
+    {
+      vendorSlug: 'hostel-essentials',
+      name: 'Notebook Pack',
+      category: 'Stationery',
+      price: '95.00',
+      description: 'Three ruled notebooks and one practical file.',
+    },
+    {
+      vendorSlug: 'hostel-essentials',
+      name: 'Instant Noodles',
+      category: 'Groceries',
+      price: '35.00',
+      description: 'Late-night instant noodle pack.',
+    },
+    {
+      vendorSlug: 'hostel-essentials',
+      name: 'Toothpaste',
+      category: 'Daily Essentials',
+      price: '60.00',
+      description: 'Mint toothpaste tube.',
+    },
+    {
+      vendorSlug: 'hostel-essentials',
+      name: 'Laundry Detergent Sachet',
+      category: 'Daily Essentials',
+      price: '25.00',
+      description: 'Single-use sachet for quick laundry cycles.',
+    },
+    {
+      vendorSlug: 'hostel-essentials',
+      name: 'Highlighter Set',
+      category: 'Stationery',
+      price: '110.00',
+      description: 'Five-color exam prep marker set.',
+    },
+    {
+      vendorSlug: 'hostel-essentials',
+      name: 'Breakfast Cereal Cup',
+      category: 'Groceries',
+      price: '45.00',
+      description: 'Ready-to-eat cereal cup with spoon.',
+    },
+    {
+      vendorSlug: 'hostel-essentials',
+      name: 'Power Bank Cable',
+      category: 'Electronics',
+      price: '149.00',
+      description: 'Fast-charge compatible cable for common devices.',
+    },
+    {
+      vendorSlug: 'printsprint-studio',
+      name: 'A4 Black and White Print',
+      category: 'Print',
+      price: '2.00',
+      description: 'Single-side black and white sheet.',
+    },
+    {
+      vendorSlug: 'printsprint-studio',
+      name: 'A4 Color Print',
+      category: 'Print',
+      price: '10.00',
+      description: 'Single-side color sheet.',
+    },
+    {
+      vendorSlug: 'printsprint-studio',
+      name: 'Spiral Binding',
+      category: 'Finishing',
+      price: '35.00',
+      description: 'Spiral bind your assignment or report.',
+    },
+    {
+      vendorSlug: 'printsprint-studio',
+      name: 'Project Report Lamination',
+      category: 'Finishing',
+      price: '25.00',
+      description: 'Protective lamination for cover pages.',
+    },
+    {
+      vendorSlug: 'printsprint-studio',
+      name: 'Mini Poster Print',
+      category: 'Poster',
+      price: '49.00',
+      description: 'Color mini-poster suitable for club promotions.',
+    },
+    {
+      vendorSlug: 'campus-medico',
+      name: 'Paracetamol Strip',
+      category: 'Medicines',
+      price: '28.00',
+      description: 'Basic fever and pain relief pack.',
+    },
+    {
+      vendorSlug: 'campus-medico',
+      name: 'Bandage Roll',
+      category: 'First Aid',
+      price: '45.00',
+      description: 'Stretchable bandage roll for first aid use.',
+    },
+    {
+      vendorSlug: 'campus-medico',
+      name: 'Cold and Flu Relief Kit',
+      category: 'Medicines',
+      price: '120.00',
+      description: 'Steam capsules, lozenges, and fever tablets.',
+    },
+    {
+      vendorSlug: 'campus-medico',
+      name: 'ORS Pack',
+      category: 'Wellness',
+      price: '22.00',
+      description: 'Hydration salts for quick recovery.',
+    },
+    {
+      vendorSlug: 'campus-medico',
+      name: 'Pocket Sanitizer',
+      category: 'Hygiene',
+      price: '35.00',
+      description: 'Travel-size sanitizer bottle.',
+    },
   ] as const;
 
-  for (const [vendorSlug, name, category, price] of productSeeds) {
-    const vendor = vendorBySlug.get(vendorSlug);
+  for (const productSeed of productSeeds) {
+    const vendor = vendorBySlug.get(productSeed.vendorSlug);
     if (!vendor) {
       continue;
     }
 
     const existingProduct = await productRepository.findOne({
-      where: { vendorId: vendor.id, name },
+      where: { vendorId: vendor.id, name: productSeed.name },
     });
 
     if (!existingProduct) {
@@ -248,14 +406,14 @@ async function seed() {
         productRepository.create({
           campusId: campus.id,
           vendorId: vendor.id,
-          name,
-          category,
-          price,
+          name: productSeed.name,
+          category: productSeed.category,
+          price: productSeed.price,
           currency: 'INR',
           inventoryCount: 200,
           isAvailable: true,
-          tags: [category.toLowerCase()],
-          description: `${name} from ${vendor.name}`,
+          tags: [productSeed.category.toLowerCase()],
+          description: productSeed.description,
         }),
       );
     }
