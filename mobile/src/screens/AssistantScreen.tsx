@@ -37,14 +37,14 @@ export function AssistantScreen({ data }: AssistantScreenProps) {
   return (
     <Screen>
       <SectionHeader
-        eyebrow="Campus Copilot"
-        title="Ask in plain English."
-        subtitle="The assistant is optimized for campus intent: fast food choices, print recommendations, and doctor availability."
+        eyebrow="Copilot"
+        title="Ask naturally, get campus actions back."
+        subtitle="This is now styled more like a useful assistant panel inside a commerce app, not a detached concept demo."
       />
 
       {messages.map((message) => (
         <ShellCard key={message.id} style={message.role === 'user' ? styles.userCard : styles.assistantCard}>
-          <Text style={styles.messageRole}>{message.role === 'user' ? 'You' : 'Copilot'}</Text>
+          <Text style={styles.messageRole}>{message.role === 'user' ? 'You' : 'Campus Copilot'}</Text>
           <Text style={styles.messageText}>{message.text}</Text>
           {message.chips ? (
             <View style={styles.chipsRow}>
@@ -59,12 +59,12 @@ export function AssistantScreen({ data }: AssistantScreenProps) {
       ))}
 
       <ShellCard>
-        <Text style={styles.inputLabel}>Try something like “I need cheap food and a quick print run.”</Text>
+        <Text style={styles.inputLabel}>Try: "cheap dinner near hostel B" or "who is the doctor on duty?"</Text>
         <TextInput
           multiline
           onChangeText={setDraft}
-          placeholder="Ask Campus Copilot..."
-          placeholderTextColor={palette.cloudMuted}
+          placeholder="Ask Campus Copilot"
+          placeholderTextColor={palette.inkMuted}
           style={styles.input}
           value={draft}
         />
@@ -78,20 +78,20 @@ export function AssistantScreen({ data }: AssistantScreenProps) {
 
 const styles = StyleSheet.create({
   assistantCard: {
-    backgroundColor: 'rgba(21, 44, 57, 0.92)',
+    backgroundColor: palette.surface,
   },
   userCard: {
-    backgroundColor: 'rgba(32, 29, 71, 0.92)',
+    backgroundColor: '#eef7ff',
   },
   messageRole: {
     color: palette.mint,
     fontSize: 12,
     fontWeight: '800',
     textTransform: 'uppercase',
-    letterSpacing: 1.1,
+    letterSpacing: 1,
   },
   messageText: {
-    color: palette.cloud,
+    color: palette.ink,
     fontSize: 15,
     lineHeight: 22,
   },
@@ -104,16 +104,17 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: palette.line,
+    backgroundColor: palette.surfaceMuted,
     paddingHorizontal: spacing.md,
     paddingVertical: 8,
   },
   chipText: {
-    color: palette.cloud,
+    color: palette.ink,
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   inputLabel: {
-    color: palette.cloudMuted,
+    color: palette.inkMuted,
     fontSize: 13,
     lineHeight: 19,
   },
@@ -124,19 +125,20 @@ const styles = StyleSheet.create({
     borderColor: palette.line,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
-    color: palette.cloud,
+    color: palette.ink,
     textAlignVertical: 'top',
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: palette.surfaceMuted,
+    fontSize: 15,
   },
   sendButton: {
     alignSelf: 'flex-start',
-    backgroundColor: palette.mint,
+    backgroundColor: palette.ink,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
     borderRadius: radius.pill,
   },
   sendButtonText: {
-    color: palette.ink,
+    color: '#ffffff',
     fontWeight: '800',
   },
 });

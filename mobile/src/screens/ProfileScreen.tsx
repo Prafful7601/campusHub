@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '../components/Screen';
 import { SectionHeader } from '../components/SectionHeader';
@@ -17,6 +18,24 @@ type ProfileScreenProps = {
   isAuthenticating: boolean;
 };
 
+const shortcuts = [
+  {
+    title: 'Reorder essentials',
+    subtitle: 'Quick repeat hostel store basket',
+    icon: 'refresh-outline' as const,
+  },
+  {
+    title: 'Check doctor queue',
+    subtitle: 'See who is available right now',
+    icon: 'medkit-outline' as const,
+  },
+  {
+    title: 'Repeat last print job',
+    subtitle: 'Fast turnaround for assignments',
+    icon: 'print-outline' as const,
+  },
+];
+
 export function ProfileScreen({
   data,
   accessToken,
@@ -30,121 +49,151 @@ export function ProfileScreen({
   return (
     <Screen>
       <SectionHeader
-        eyebrow="Profile"
-        title="Built for campus rhythm."
-        subtitle="Wallet, campus context, and shortcuts to the things students repeat most."
+        eyebrow="Account"
+        title="Wallet, shortcuts, and campus identity."
+        subtitle="This area is now cleaner and more utility-focused, closer to the account pages used in high-frequency commerce apps."
       />
 
       {!accessToken ? (
-        <LoginScreen
-          error={authError}
-          isAuthenticating={isAuthenticating}
-          onLogin={onLogin}
-        />
+        <LoginScreen error={authError} isAuthenticating={isAuthenticating} onLogin={onLogin} />
       ) : (
-        <ShellCard>
-          <Text style={styles.studentName}>{sessionUser?.fullName ?? 'Campus user'}</Text>
-          <Text style={styles.studentMeta}>
-            {data.selectedCampus.name} · {profile?.zone?.name ?? 'Campus'} · {sessionUser?.email}
-          </Text>
-          <View style={styles.walletStrip}>
-            <Text style={styles.walletLabel}>Campus wallet</Text>
-            <Text style={styles.walletAmount}>
-              ₹{data.wallet?.balance ?? '0.00'}
-            </Text>
+        <ShellCard style={styles.heroCard}>
+          <View style={styles.heroTop}>
+            <View style={styles.avatar}>
+              <Text style={styles.avatarText}>{(sessionUser?.fullName ?? 'C').slice(0, 1)}</Text>
+            </View>
+            <View style={styles.heroMeta}>
+              <Text style={styles.studentName}>{sessionUser?.fullName ?? 'Campus user'}</Text>
+              <Text style={styles.studentMeta}>{sessionUser?.email}</Text>
+              <Text style={styles.studentMeta}>
+                {data.selectedCampus.name + ' - ' + (profile?.zone?.name ?? 'Campus zone')}
+              </Text>
+            </View>
           </View>
+
+          <View style={styles.walletCard}>
+            <View>
+              <Text style={styles.walletLabel}>Campus wallet balance</Text>
+              <Text style={styles.walletAmount}>Rs {data.wallet?.balance ?? '0.00'}</Text>
+            </View>
+            <Ionicons color={palette.amber} name="wallet-outline" size={24} />
+          </View>
+
           <Pressable onPress={onLogout} style={styles.logoutButton}>
             <Text style={styles.logoutButtonText}>Sign out</Text>
           </Pressable>
         </ShellCard>
       )}
 
-      <ShellCard>
-        <Text style={styles.blockTitle}>Shortcuts</Text>
-        <View style={styles.shortcutList}>
-          <Pressable style={styles.shortcutButton}>
-            <Text style={styles.shortcutTitle}>Reorder essentials</Text>
-            <Text style={styles.shortcutMeta}>Hostel store in one tap</Text>
-          </Pressable>
-          <Pressable style={styles.shortcutButton}>
-            <Text style={styles.shortcutTitle}>Open doctor schedule</Text>
-            <Text style={styles.shortcutMeta}>See live queue lengths</Text>
-          </Pressable>
-          <Pressable style={styles.shortcutButton}>
-            <Text style={styles.shortcutTitle}>Print previous document</Text>
-            <Text style={styles.shortcutMeta}>Fast repeat print run</Text>
-          </Pressable>
-        </View>
-      </ShellCard>
+      <SectionHeader title="Shortcuts" subtitle="The account screen should help you get somewhere fast, not just show profile text." />
+      {shortcuts.map((shortcut) => (
+        <ShellCard key={shortcut.title}>
+          <View style={styles.shortcutRow}>
+            <View style={styles.shortcutIcon}>
+              <Ionicons color={palette.ink} name={shortcut.icon} size={18} />
+            </View>
+            <View style={styles.shortcutText}>
+              <Text style={styles.shortcutTitle}>{shortcut.title}</Text>
+              <Text style={styles.shortcutMeta}>{shortcut.subtitle}</Text>
+            </View>
+            <Ionicons color={palette.inkMuted} name="chevron-forward" size={18} />
+          </View>
+        </ShellCard>
+      ))}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  heroCard: {
+    gap: spacing.md,
+  },
+  heroTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  avatar: {
+    width: 56,
+    height: 56,
+    borderRadius: radius.pill,
+    backgroundColor: palette.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarText: {
+    color: '#ffffff',
+    fontSize: 22,
+    fontWeight: '800',
+  },
+  heroMeta: {
+    flex: 1,
+    gap: 3,
+  },
   studentName: {
-    color: palette.cloud,
+    color: palette.ink,
     fontSize: 24,
     fontWeight: '800',
   },
   studentMeta: {
-    color: palette.cloudMuted,
+    color: palette.inkMuted,
     fontSize: 14,
     lineHeight: 20,
   },
-  walletStrip: {
-    marginTop: spacing.sm,
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    borderRadius: radius.md,
-    padding: spacing.md,
+  walletCard: {
+    backgroundColor: '#1b8f53',
+    borderRadius: radius.lg,
+    padding: spacing.lg,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
   walletLabel: {
-    color: palette.cloudMuted,
+    color: '#daf4e4',
     fontSize: 13,
+    fontWeight: '700',
   },
   walletAmount: {
-    color: palette.mint,
-    fontSize: 20,
+    color: '#ffffff',
+    fontSize: 28,
     fontWeight: '800',
+    marginTop: 4,
   },
   logoutButton: {
     alignSelf: 'flex-start',
-    marginTop: spacing.sm,
     borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: palette.line,
+    backgroundColor: palette.surfaceMuted,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
   logoutButtonText: {
-    color: palette.cloud,
-    fontWeight: '700',
-  },
-  blockTitle: {
-    color: palette.cloud,
-    fontSize: 18,
+    color: palette.ink,
     fontWeight: '800',
   },
-  shortcutList: {
+  shortcutRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: spacing.md,
   },
-  shortcutButton: {
+  shortcutIcon: {
+    width: 42,
+    height: 42,
     borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: palette.line,
-    padding: spacing.md,
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: palette.surfaceMuted,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  shortcutText: {
+    flex: 1,
     gap: 4,
   },
   shortcutTitle: {
-    color: palette.cloud,
+    color: palette.ink,
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '800',
   },
   shortcutMeta: {
-    color: palette.cloudMuted,
+    color: palette.inkMuted,
     fontSize: 13,
   },
 });

@@ -14,49 +14,84 @@ export function LoginScreen({ onLogin, isAuthenticating, error }: LoginScreenPro
   const [password, setPassword] = useState('CampusHub@123');
 
   return (
-    <ShellCard>
-      <Text style={styles.title}>Sign in to order for real</Text>
+    <ShellCard style={styles.card}>
+      <View style={styles.badge}>
+        <Text style={styles.badgeText}>Demo checkout</Text>
+      </View>
+      <Text style={styles.title}>Sign in to place live orders</Text>
       <Text style={styles.subtitle}>
-        Use the seeded demo student account or replace these credentials with a registered user.
+        Browse freely in demo mode, or use the seeded student account below to pay with the campus wallet.
       </Text>
-      <TextInput
-        autoCapitalize="none"
-        onChangeText={setEmail}
-        placeholder="Email"
-        placeholderTextColor={palette.cloudMuted}
-        style={styles.input}
-        value={email}
-      />
-      <TextInput
-        autoCapitalize="none"
-        onChangeText={setPassword}
-        placeholder="Password"
-        placeholderTextColor={palette.cloudMuted}
-        secureTextEntry
-        style={styles.input}
-        value={password}
-      />
+
+      <View style={styles.field}>
+        <Text style={styles.label}>Email</Text>
+        <TextInput
+          autoCapitalize="none"
+          onChangeText={setEmail}
+          placeholder="Email"
+          placeholderTextColor={palette.inkMuted}
+          style={styles.input}
+          value={email}
+        />
+      </View>
+
+      <View style={styles.field}>
+        <Text style={styles.label}>Password</Text>
+        <TextInput
+          autoCapitalize="none"
+          onChangeText={setPassword}
+          placeholder="Password"
+          placeholderTextColor={palette.inkMuted}
+          secureTextEntry
+          style={styles.input}
+          value={password}
+        />
+      </View>
+
       {error ? <Text style={styles.errorText}>{error}</Text> : null}
+
       <Pressable disabled={isAuthenticating} onPress={() => onLogin(email, password)} style={styles.button}>
-        <Text style={styles.buttonText}>
-          {isAuthenticating ? 'Signing in...' : 'Sign in with demo account'}
-        </Text>
+        <Text style={styles.buttonText}>{isAuthenticating ? 'Signing in...' : 'Use demo account'}</Text>
       </Pressable>
-      <Text style={styles.caption}>Demo user: student@campushub.test / CampusHub@123</Text>
+
+      <Text style={styles.caption}>student@campushub.test / CampusHub@123</Text>
     </ShellCard>
   );
 }
 
 const styles = StyleSheet.create({
+  card: {
+    gap: spacing.md,
+  },
+  badge: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#e3f7ea',
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 7,
+  },
+  badgeText: {
+    color: palette.mint,
+    fontSize: 12,
+    fontWeight: '800',
+  },
   title: {
-    color: palette.cloud,
-    fontSize: 20,
+    color: palette.ink,
+    fontSize: 22,
     fontWeight: '800',
   },
   subtitle: {
-    color: palette.cloudMuted,
+    color: palette.inkMuted,
     fontSize: 14,
-    lineHeight: 20,
+    lineHeight: 21,
+  },
+  field: {
+    gap: 8,
+  },
+  label: {
+    color: palette.inkSoft,
+    fontSize: 13,
+    fontWeight: '700',
   },
   input: {
     borderRadius: radius.md,
@@ -64,27 +99,29 @@ const styles = StyleSheet.create({
     borderColor: palette.line,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
-    color: palette.cloud,
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    color: palette.ink,
+    backgroundColor: palette.surfaceMuted,
+    fontSize: 15,
   },
   button: {
     backgroundColor: palette.mint,
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.md,
     borderRadius: radius.pill,
-    alignSelf: 'flex-start',
+    alignItems: 'center',
   },
   buttonText: {
-    color: palette.ink,
+    color: '#ffffff',
     fontWeight: '800',
+    fontSize: 15,
   },
   caption: {
-    color: palette.cloudMuted,
+    color: palette.inkMuted,
     fontSize: 12,
   },
   errorText: {
-    color: palette.coral,
+    color: palette.danger,
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '700',
   },
 });

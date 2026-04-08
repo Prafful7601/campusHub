@@ -24,17 +24,18 @@ const styles = StyleSheet.create({
   eyebrow: {
     color: palette.mint,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '800',
     textTransform: 'uppercase',
-    letterSpacing: 1.2,
+    letterSpacing: 1,
   },
   title: {
-    color: palette.cloud,
-    fontSize: 24,
+    color: palette.ink,
+    fontSize: 28,
     fontWeight: '800',
+    lineHeight: 34,
   },
   subtitle: {
-    color: palette.cloudMuted,
+    color: palette.inkMuted,
     fontSize: 14,
     lineHeight: 21,
   },

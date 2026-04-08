@@ -12,281 +12,431 @@ type HomeScreenProps = {
   onSelectTab: (tab: TabKey) => void;
 };
 
+const quickEntries: {
+  title: string;
+  subtitle: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  tab: TabKey;
+  tone: string;
+}[] = [
+  {
+    title: 'Food delivery',
+    subtitle: 'Late-night canteen and combos',
+    icon: 'fast-food-outline',
+    tab: 'services',
+    tone: '#fff2d0',
+  },
+  {
+    title: 'Hostel store',
+    subtitle: 'Snacks, notes, and daily needs',
+    icon: 'bag-handle-outline',
+    tab: 'services',
+    tone: '#e4f6e8',
+  },
+  {
+    title: 'Print service',
+    subtitle: 'Assignments and poster runs',
+    icon: 'print-outline',
+    tab: 'services',
+    tone: '#e7f2ff',
+  },
+  {
+    title: 'Campus doctor',
+    subtitle: 'Check slots and queue length',
+    icon: 'medkit-outline',
+    tab: 'assistant',
+    tone: '#ffe7df',
+  },
+];
+
+const featuredSections = [
+  { vendorName: 'Night Owl Canteen', itemName: 'Peri Peri Wrap Combo' },
+  { vendorName: 'Hostel Essentials', itemName: 'Notebook Pack' },
+  { vendorName: 'PrintSprint Studio', itemName: 'Spiral Binding' },
+];
+
 const vendorTypeLabel: Record<string, string> = {
   canteen: 'Food',
-  hostel_store: 'Essentials',
+  hostel_store: 'Store',
   print_shop: 'Print',
   pharmacy: 'Pharmacy',
 };
 
-const featuredHighlights = [
-  { vendorName: 'Night Owl Canteen', itemName: 'Peri Peri Wrap Combo' },
-  { vendorName: 'Hostel Essentials', itemName: 'Notebook Pack' },
-  { vendorName: 'PrintSprint Studio', itemName: 'Spiral Binding' },
-  { vendorName: 'Campus Medico', itemName: 'Cold and Flu Relief Kit' },
-];
-
 export function HomeScreen({ data, onSelectTab }: HomeScreenProps) {
+  const availableDoctor = data.doctorSlots.find((slot) => slot.status === 'available') ?? data.doctorSlots[0];
+
   return (
     <Screen refreshing={data.isLoading} onRefresh={data.refresh}>
+      <View style={styles.topBar}>
+        <View>
+          <Text style={styles.deliveryLabel}>Delivering across campus</Text>
+          <Text style={styles.deliveryValue}>{data.selectedCampus.name}</Text>
+        </View>
+        <Pressable onPress={() => onSelectTab('profile')} style={styles.profileChip}>
+          <Ionicons color={palette.ink} name="person-outline" size={18} />
+        </Pressable>
+      </View>
+
       <SectionHeader
         eyebrow="CampusHub"
-        title={`Good evening, ${data.selectedCampus.name.split(' ')[0]}`}
-        subtitle="Everything students need inside campus, now surfaced in one place."
+        title="Everything students need, sorted and fast."
+        subtitle="A cleaner campus commerce app for food, essentials, prints, health, and delivery."
       />
 
       <ShellCard style={styles.heroCard}>
-        <Text style={styles.heroLabel}>Live campus pulse</Text>
-        <Text style={styles.heroTitle}>Food, print, meds, and deliveries without the chaos.</Text>
+        <View style={styles.heroTop}>
+          <View style={styles.heroBadge}>
+            <Text style={styles.heroBadgeText}>Live now</Text>
+          </View>
+          <Text style={styles.heroEta}>{data.vendors.filter((vendor) => vendor.isOpen).length} services open</Text>
+        </View>
+        <Text style={styles.heroTitle}>Delivery in minutes, not campus chaos.</Text>
         <Text style={styles.heroBody}>
           {data.error ??
-            `${data.vendors.filter((vendor) => vendor.isOpen).length} services are open now across ${data.selectedCampus.city}.`}
+            `Food, store, print, and pharmacy orders are flowing across ${data.selectedCampus.city}. Track them in one place.`}
         </Text>
-        <View style={styles.metricsRow}>
+        <View style={styles.metricRow}>
           <View style={styles.metric}>
             <Text style={styles.metricValue}>{data.activeOrders.length}</Text>
-            <Text style={styles.metricLabel}>active tasks</Text>
+            <Text style={styles.metricLabel}>active orders</Text>
           </View>
           <View style={styles.metric}>
             <Text style={styles.metricValue}>{data.vendors.length}</Text>
-            <Text style={styles.metricLabel}>service points</Text>
+            <Text style={styles.metricLabel}>vendors</Text>
           </View>
           <View style={styles.metric}>
             <Text style={styles.metricValue}>{data.doctorSlots.length}</Text>
-            <Text style={styles.metricLabel}>doctor windows</Text>
+            <Text style={styles.metricLabel}>doctor slots</Text>
           </View>
         </View>
       </ShellCard>
 
       <View style={styles.quickGrid}>
-        {data.quickActions.map((item) => (
-          <Pressable
-            key={item.id}
-            onPress={() => onSelectTab(item.targetTab)}
-            style={[styles.quickAction, { borderColor: `${item.color}55` }]}
-          >
-            <View style={[styles.quickIcon, { backgroundColor: item.color }]}>
-              <Ionicons color={palette.ink} name={item.icon as keyof typeof Ionicons.glyphMap} size={18} />
+        {quickEntries.map((entry) => (
+          <Pressable key={entry.title} onPress={() => onSelectTab(entry.tab)} style={styles.quickCard}>
+            <View style={[styles.quickIcon, { backgroundColor: entry.tone }]}>
+              <Ionicons color={palette.ink} name={entry.icon} size={20} />
             </View>
-            <Text style={styles.quickTitle}>{item.title}</Text>
-            <Text style={styles.quickSubtitle}>{item.subtitle}</Text>
+            <Text style={styles.quickTitle}>{entry.title}</Text>
+            <Text style={styles.quickSubtitle}>{entry.subtitle}</Text>
           </Pressable>
         ))}
       </View>
 
-      <SectionHeader title="Featured today" subtitle="A made-up but usable lineup across the core campus services." />
-      {featuredHighlights.map((highlight) => {
-        const product = mockProductsByVendorName[highlight.vendorName]?.find((item) => item.name === highlight.itemName);
-        if (!product) {
+      <SectionHeader title="Popular on campus" subtitle="The app opens on high-intent categories and fast repeat orders." />
+      {featuredSections.map((section) => {
+        const item = mockProductsByVendorName[section.vendorName]?.find((product) => product.name === section.itemName);
+        if (!item) {
           return null;
         }
 
         return (
-          <ShellCard key={`${highlight.vendorName}-${highlight.itemName}`}>
-            <View style={styles.orderRow}>
-              <View>
-                <Text style={styles.orderTitle}>{product.name}</Text>
-                <Text style={styles.orderMeta}>{highlight.vendorName}</Text>
+          <Pressable key={`${section.vendorName}-${section.itemName}`} onPress={() => onSelectTab('services')}>
+            <ShellCard>
+              <View style={styles.listRow}>
+                <View style={styles.listIconWrap}>
+                  <Ionicons color={palette.ink} name="flash-outline" size={18} />
+                </View>
+                <View style={styles.listMeta}>
+                  <Text style={styles.listTitle}>{item.name}</Text>
+                  <Text style={styles.listSubtitle}>{section.vendorName}</Text>
+                  <Text style={styles.listDescription}>{item.description}</Text>
+                </View>
+                <View style={styles.priceWrap}>
+                  <Text style={styles.priceText}>Rs {item.price}</Text>
+                  <Text style={styles.addText}>Browse</Text>
+                </View>
               </View>
-              <Text style={styles.orderAmount}>Rs {product.price}</Text>
-            </View>
-            <Text style={styles.vendorTag}>{product.description ?? 'Campus service favorite'}</Text>
-          </ShellCard>
+            </ShellCard>
+          </Pressable>
         );
       })}
 
-      <SectionHeader title="Open now" subtitle="Fastest moving services students can use immediately." />
-      {data.vendors.slice(0, 4).map((vendor) => (
-        <ShellCard key={vendor.id}>
-          <View style={styles.vendorRow}>
-            <View style={styles.vendorMeta}>
-              <Text style={styles.vendorName}>{vendor.name}</Text>
-              <Text style={styles.vendorDetails}>
-                {(vendorTypeLabel[vendor.type] ?? 'Service') +
-                  ' - ' +
-                  (vendor.zone?.name ?? 'Campus') +
-                  ' - ' +
-                  vendor.averagePrepMinutes +
-                  ' min prep'}
-              </Text>
+      {availableDoctor ? (
+        <>
+          <SectionHeader title="Doctor on duty" subtitle="Quick medical visibility belongs on the front page." />
+          <ShellCard style={styles.doctorCard}>
+            <View style={styles.doctorMeta}>
+              <View style={styles.doctorIcon}>
+                <Ionicons color="#ffffff" name="medkit-outline" size={18} />
+              </View>
+              <View style={styles.listMeta}>
+                <Text style={styles.listTitle}>{availableDoctor.doctorName}</Text>
+                <Text style={styles.listSubtitle}>{availableDoctor.specialization}</Text>
+                <Text style={styles.listDescription}>
+                  {availableDoctor.zone?.name ?? 'Campus clinic'} - Queue {availableDoctor.queueLength}
+                </Text>
+              </View>
             </View>
-            <View style={[styles.statusPill, vendor.isOpen ? styles.openPill : styles.closedPill]}>
-              <Text style={styles.statusText}>{vendor.isOpen ? 'OPEN' : 'CLOSED'}</Text>
-            </View>
-          </View>
-          <Text style={styles.vendorTag}>{vendor.heroTag ?? 'Campus service'}</Text>
-        </ShellCard>
-      ))}
-
-      <SectionHeader title="In motion" subtitle="Your current service timeline." />
-      {data.activeOrders.length === 0 ? (
-        <ShellCard>
-          <Text style={styles.orderTitle}>No live orders yet</Text>
-          <Text style={styles.orderMeta}>Jump into Services to place your first canteen, store, print, or pharmacy request.</Text>
-        </ShellCard>
+            <Pressable onPress={() => onSelectTab('assistant')} style={styles.secondaryButton}>
+              <Text style={styles.secondaryButtonText}>Ask Copilot</Text>
+            </Pressable>
+          </ShellCard>
+        </>
       ) : null}
-      {data.activeOrders.map((order) => (
-        <ShellCard key={order.id}>
-          <View style={styles.orderRow}>
-            <View>
-              <Text style={styles.orderTitle}>{order.title}</Text>
-              <Text style={styles.orderMeta}>{order.vendorName}</Text>
+
+      <SectionHeader title="Open now" subtitle="A cleaner list of active vendors, similar to how commerce apps lead with available sellers." />
+      {data.vendors.map((vendor) => (
+        <Pressable key={vendor.id} onPress={() => onSelectTab('services')}>
+          <ShellCard>
+            <View style={styles.vendorRow}>
+              <View style={styles.listMeta}>
+                <View style={styles.vendorLine}>
+                  <Text style={styles.listTitle}>{vendor.name}</Text>
+                  <View style={[styles.statusPill, vendor.isOpen ? styles.statusOpen : styles.statusClosed]}>
+                    <Text style={[styles.statusText, vendor.isOpen ? styles.statusTextOpen : styles.statusTextClosed]}>
+                      {vendor.isOpen ? 'Open' : 'Closed'}
+                    </Text>
+                  </View>
+                </View>
+                <Text style={styles.listSubtitle}>
+                  {(vendorTypeLabel[vendor.type] ?? 'Service') +
+                    ' - ' +
+                    (vendor.zone?.name ?? 'Campus') +
+                    ' - ' +
+                    vendor.averagePrepMinutes +
+                    ' min'}
+                </Text>
+                <Text style={styles.listDescription}>{vendor.heroTag ?? 'Campus service'}</Text>
+              </View>
+              <Text style={styles.feeText}>Rs {vendor.deliveryFee}</Text>
             </View>
-            <Text style={styles.orderAmount}>{order.amount}</Text>
-          </View>
-          <View style={styles.orderFooter}>
-            <Text style={styles.orderStatus}>{order.status}</Text>
-            <Text style={styles.orderEta}>{order.eta}</Text>
-          </View>
-        </ShellCard>
+          </ShellCard>
+        </Pressable>
       ))}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  heroCard: {
-    backgroundColor: 'rgba(19, 44, 56, 0.96)',
+  topBar: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
-  heroLabel: {
-    color: palette.amber,
-    fontWeight: '700',
+  deliveryLabel: {
+    color: palette.inkMuted,
     fontSize: 12,
+    fontWeight: '700',
     textTransform: 'uppercase',
-    letterSpacing: 1.3,
+    letterSpacing: 0.8,
+  },
+  deliveryValue: {
+    color: palette.ink,
+    fontSize: 18,
+    fontWeight: '800',
+    marginTop: 2,
+  },
+  profileChip: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.pill,
+    backgroundColor: palette.surface,
+    borderWidth: 1,
+    borderColor: palette.line,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroCard: {
+    backgroundColor: '#1b8f53',
+    borderColor: '#1b8f53',
+    gap: spacing.md,
+  },
+  heroTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  heroBadge: {
+    backgroundColor: 'rgba(255,255,255,0.16)',
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 7,
+  },
+  heroBadgeText: {
+    color: '#ffffff',
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  heroEta: {
+    color: '#e6fff1',
+    fontSize: 13,
+    fontWeight: '700',
   },
   heroTitle: {
-    color: palette.cloud,
+    color: '#ffffff',
     fontSize: 28,
     lineHeight: 34,
     fontWeight: '800',
   },
   heroBody: {
-    color: palette.cloudMuted,
+    color: '#eafff2',
     fontSize: 15,
     lineHeight: 22,
   },
-  metricsRow: {
+  metricRow: {
     flexDirection: 'row',
-    gap: spacing.md,
-    marginTop: spacing.sm,
+    gap: spacing.sm,
   },
   metric: {
     flex: 1,
-    backgroundColor: 'rgba(255,255,255,0.04)',
     borderRadius: radius.md,
+    backgroundColor: 'rgba(255,255,255,0.14)',
     padding: spacing.md,
   },
   metricValue: {
-    color: palette.cloud,
-    fontSize: 22,
+    color: '#ffffff',
+    fontSize: 20,
     fontWeight: '800',
   },
   metricLabel: {
-    color: palette.cloudMuted,
+    color: '#def7e8',
     fontSize: 12,
     marginTop: 2,
   },
   quickGrid: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: spacing.md,
   },
-  quickAction: {
-    flex: 1,
-    backgroundColor: 'rgba(16, 33, 43, 0.92)',
+  quickCard: {
+    width: '48%',
+    backgroundColor: palette.surface,
     borderRadius: radius.lg,
-    padding: spacing.md,
     borderWidth: 1,
-    minHeight: 126,
+    borderColor: palette.line,
+    padding: spacing.md,
     gap: spacing.sm,
   },
   quickIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: radius.pill,
+    width: 42,
+    height: 42,
+    borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
   quickTitle: {
-    color: palette.cloud,
+    color: palette.ink,
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '800',
   },
   quickSubtitle: {
-    color: palette.cloudMuted,
+    color: palette.inkMuted,
     fontSize: 12,
     lineHeight: 18,
+  },
+  listRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  listIconWrap: {
+    width: 46,
+    height: 46,
+    borderRadius: radius.md,
+    backgroundColor: '#fff2d0',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  listMeta: {
+    flex: 1,
+    gap: 4,
+  },
+  listTitle: {
+    color: palette.ink,
+    fontSize: 16,
+    fontWeight: '800',
+  },
+  listSubtitle: {
+    color: palette.inkSoft,
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  listDescription: {
+    color: palette.inkMuted,
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  priceWrap: {
+    alignItems: 'flex-end',
+    gap: 6,
+  },
+  priceText: {
+    color: palette.ink,
+    fontSize: 15,
+    fontWeight: '800',
+  },
+  addText: {
+    color: palette.mint,
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  doctorCard: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  doctorMeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    flex: 1,
+  },
+  doctorIcon: {
+    width: 46,
+    height: 46,
+    borderRadius: radius.md,
+    backgroundColor: palette.coral,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  secondaryButton: {
+    borderRadius: radius.pill,
+    backgroundColor: palette.surfaceMuted,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  secondaryButtonText: {
+    color: palette.ink,
+    fontWeight: '800',
   },
   vendorRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'flex-start',
     gap: spacing.md,
   },
-  vendorMeta: {
-    flex: 1,
-    gap: 4,
-  },
-  vendorName: {
-    color: palette.cloud,
-    fontWeight: '700',
-    fontSize: 18,
-  },
-  vendorDetails: {
-    color: palette.cloudMuted,
-    fontSize: 13,
-    lineHeight: 18,
+  vendorLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
   },
   statusPill: {
-    alignSelf: 'flex-start',
+    borderRadius: radius.pill,
     paddingHorizontal: spacing.sm,
     paddingVertical: 6,
-    borderRadius: radius.pill,
   },
-  openPill: {
-    backgroundColor: 'rgba(61,220,151,0.18)',
+  statusOpen: {
+    backgroundColor: '#e3f7ea',
   },
-  closedPill: {
-    backgroundColor: 'rgba(255,127,106,0.18)',
+  statusClosed: {
+    backgroundColor: '#fde8e1',
   },
   statusText: {
-    color: palette.cloud,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '800',
   },
-  vendorTag: {
+  statusTextOpen: {
     color: palette.mint,
-    fontSize: 13,
-    fontWeight: '600',
   },
-  orderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: spacing.md,
+  statusTextClosed: {
+    color: palette.coral,
   },
-  orderTitle: {
-    color: palette.cloud,
-    fontWeight: '700',
-    fontSize: 16,
-  },
-  orderMeta: {
-    color: palette.cloudMuted,
-    fontSize: 13,
-    marginTop: 4,
-  },
-  orderAmount: {
-    color: palette.amber,
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  orderFooter: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  orderStatus: {
-    color: palette.cloud,
-    fontWeight: '700',
-  },
-  orderEta: {
-    color: palette.cloudMuted,
+  feeText: {
+    color: palette.ink,
+    fontSize: 14,
+    fontWeight: '800',
   },
 });

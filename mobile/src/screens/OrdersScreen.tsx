@@ -1,9 +1,10 @@
+import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 import { Screen } from '../components/Screen';
 import { SectionHeader } from '../components/SectionHeader';
 import { ShellCard } from '../components/ShellCard';
 import { LoginScreen } from './LoginScreen';
-import { palette, spacing } from '../theme';
+import { palette, radius, spacing } from '../theme';
 import { CampusHubData } from '../types';
 
 type OrdersScreenProps = {
@@ -14,72 +15,97 @@ type OrdersScreenProps = {
   isAuthenticating: boolean;
 };
 
+const statusColors: Record<string, string> = {
+  pending: '#fff2d0',
+  preparing: '#e7f2ff',
+  queued: '#e7f2ff',
+  delivered: '#e3f7ea',
+  assigned: '#e7f2ff',
+};
+
 export function OrdersScreen({ data, accessToken, onLogin, authError, isAuthenticating }: OrdersScreenProps) {
   return (
     <Screen>
       <SectionHeader
         eyebrow="Orders"
-        title="Everything you have in motion."
-        subtitle="A single queue for meals, essentials, prints, and delivery updates."
+        title="One timeline for everything in motion."
+        subtitle="Meals, print jobs, store runs, and campus deliveries live in the same order feed."
       />
 
-      {!accessToken ? (
-        <LoginScreen
-          error={authError}
-          isAuthenticating={isAuthenticating}
-          onLogin={onLogin}
-        />
-      ) : null}
+      {!accessToken ? <LoginScreen error={authError} isAuthenticating={isAuthenticating} onLogin={onLogin} /> : null}
 
       {accessToken && data.activeOrders.length === 0 ? (
         <ShellCard>
-          <Text style={styles.orderTitle}>Nothing is in motion yet.</Text>
-          <Text style={styles.orderVendor}>
-            Place a meal, store, print, or pharmacy order from the Services tab and it will appear here.
+          <Text style={styles.emptyTitle}>Nothing is moving yet.</Text>
+          <Text style={styles.emptyBody}>
+            Place a food, store, print, or pharmacy order from Browse and it will appear here with live status.
           </Text>
         </ShellCard>
       ) : null}
 
-      {data.activeOrders.map((order, index) => (
-        <ShellCard key={order.id}>
-          <View style={styles.row}>
-            <View style={styles.timeline}>
-              <View style={styles.dot} />
-              {index < data.activeOrders.length - 1 ? <View style={styles.line} /> : null}
-            </View>
-            <View style={styles.orderContent}>
-              <View style={styles.headRow}>
-                <Text style={styles.orderTitle}>{order.title}</Text>
-                <Text style={styles.orderAmount}>{order.amount}</Text>
+      {data.activeOrders.map((order, index) => {
+        const statusKey = order.status.toLowerCase().replace(/ /g, '_');
+        return (
+          <ShellCard key={order.id}>
+            <View style={styles.row}>
+              <View style={styles.timeline}>
+                <View style={styles.dot}>
+                  <Ionicons color="#ffffff" name="checkmark" size={12} />
+                </View>
+                {index < data.activeOrders.length - 1 ? <View style={styles.line} /> : null}
               </View>
-              <Text style={styles.orderVendor}>{order.vendorName}</Text>
-              <View style={styles.footerRow}>
-                <Text style={styles.orderStatus}>{order.status}</Text>
-                <Text style={styles.orderEta}>{order.eta}</Text>
+
+              <View style={styles.content}>
+                <View style={styles.headRow}>
+                  <View style={styles.textWrap}>
+                    <Text style={styles.orderTitle}>{order.title}</Text>
+                    <Text style={styles.orderVendor}>{order.vendorName}</Text>
+                  </View>
+                  <Text style={styles.orderAmount}>{order.amount}</Text>
+                </View>
+
+                <View style={styles.footerRow}>
+                  <View style={[styles.statusPill, { backgroundColor: statusColors[statusKey] ?? '#f3ecdd' }]}>
+                    <Text style={styles.statusText}>{order.status}</Text>
+                  </View>
+                  <Text style={styles.orderEta}>{order.eta}</Text>
+                </View>
               </View>
             </View>
-          </View>
-        </ShellCard>
-      ))}
+          </ShellCard>
+        );
+      })}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  emptyTitle: {
+    color: palette.ink,
+    fontSize: 20,
+    fontWeight: '800',
+  },
+  emptyBody: {
+    color: palette.inkMuted,
+    fontSize: 14,
+    lineHeight: 20,
+  },
   row: {
     flexDirection: 'row',
     gap: spacing.md,
   },
   timeline: {
-    width: 16,
+    width: 28,
     alignItems: 'center',
   },
   dot: {
-    width: 12,
-    height: 12,
-    borderRadius: 999,
+    width: 24,
+    height: 24,
+    borderRadius: radius.pill,
     backgroundColor: palette.mint,
-    marginTop: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 2,
   },
   line: {
     width: 2,
@@ -87,38 +113,52 @@ const styles = StyleSheet.create({
     backgroundColor: palette.line,
     marginTop: 8,
   },
-  orderContent: {
+  content: {
     flex: 1,
-    gap: 8,
+    gap: spacing.sm,
   },
   headRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     gap: spacing.md,
   },
-  orderTitle: {
+  textWrap: {
     flex: 1,
-    color: palette.cloud,
-    fontSize: 17,
-    fontWeight: '700',
+    gap: 4,
   },
-  orderAmount: {
-    color: palette.amber,
-    fontWeight: '700',
+  orderTitle: {
+    color: palette.ink,
+    fontSize: 17,
+    fontWeight: '800',
   },
   orderVendor: {
-    color: palette.cloudMuted,
+    color: palette.inkMuted,
     fontSize: 13,
+  },
+  orderAmount: {
+    color: palette.ink,
+    fontWeight: '800',
+    fontSize: 15,
   },
   footerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: spacing.md,
   },
-  orderStatus: {
-    color: palette.cloud,
-    fontWeight: '700',
+  statusPill: {
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 7,
+  },
+  statusText: {
+    color: palette.ink,
+    fontSize: 12,
+    fontWeight: '800',
   },
   orderEta: {
-    color: palette.cloudMuted,
+    color: palette.inkMuted,
+    fontSize: 13,
+    fontWeight: '700',
   },
 });

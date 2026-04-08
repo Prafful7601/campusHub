@@ -23,8 +23,8 @@ export function generateAssistantReply(input: string, data: CampusHubData): Assi
       id: `assistant-${Date.now()}`,
       role: 'assistant',
       text: printShop
-        ? `${printShop.name} looks like your fastest print option right now. It is ${printShop.zone?.name} side, usually finishes in about ${printShop.averagePrepMinutes} minutes, and is ideal for assignment runs tonight.`
-        : 'No print shop is live from the backend right now, but PrintSprint Studio is a strong fallback for tonight’s assignment rush.',
+        ? `${printShop.name} is your fastest print option right now. It is near ${printShop.zone?.name}, usually finishes in about ${printShop.averagePrepMinutes} minutes, and works well for assignment rushes.`
+        : 'No live print vendor is loaded right now, but PrintSprint Studio is still the best fallback for tonight.',
       chips: ['Open print service', 'Show pickup options'],
     };
   }
@@ -34,8 +34,8 @@ export function generateAssistantReply(input: string, data: CampusHubData): Assi
       id: `assistant-${Date.now()}`,
       role: 'assistant',
       text: doctor
-        ? `${doctor.doctorName} is your best bet right now for ${doctor.specialization.toLowerCase()} support. Current queue is ${doctor.queueLength}, and the clinic is in ${doctor.zone?.name}.`
-        : 'There is no live doctor slot loaded right now. I would suggest checking the health center or calling campus reception.',
+        ? `${doctor.doctorName} is the best option right now for ${doctor.specialization.toLowerCase()} support. Current queue is ${doctor.queueLength}, and the clinic is in ${doctor.zone?.name}.`
+        : 'There is no live doctor slot loaded right now. I would check the campus health center or call reception.',
       chips: ['View doctor schedule', 'Show pharmacy'],
     };
   }
@@ -51,7 +51,7 @@ export function generateAssistantReply(input: string, data: CampusHubData): Assi
       role: 'assistant',
       text: foodSpot
         ? `${foodSpot.name} is the strongest move right now. It is open, delivers from ${foodSpot.zone?.name}, and usually turns orders around in ${foodSpot.averagePrepMinutes} minutes.`
-        : 'Food vendors are not loaded from the backend at the moment, so I would use the quick actions to browse fallback canteen suggestions.',
+        : 'Food vendors are not loaded from the backend right now, so I would use the browse tab for fallback canteen suggestions.',
       chips: ['Show open food spots', 'Cheapest meals', 'Track my order'],
     };
   }
@@ -60,7 +60,7 @@ export function generateAssistantReply(input: string, data: CampusHubData): Assi
     return {
       id: `assistant-${Date.now()}`,
       role: 'assistant',
-      text: 'For a budget run, I would prioritize hostel store essentials first and use canteen combos with lower delivery fees. The app can steer you toward low-friction pickups and small-ticket orders.',
+      text: 'For a budget run, prioritize hostel store essentials and lower-fee canteen items first. I can help narrow that into the cheapest next step.',
       chips: ['Open hostel store', 'Under 150 dinner', 'No-delivery options'],
     };
   }
@@ -68,7 +68,7 @@ export function generateAssistantReply(input: string, data: CampusHubData): Assi
   return {
     id: `assistant-${Date.now()}`,
     role: 'assistant',
-    text: `Here is the fastest path from where you are: food from ${foodSpot?.name ?? 'the nearest canteen'}, printing through ${printShop?.name ?? 'the print desk'}, and medical help via ${doctor?.doctorName ?? 'the campus doctor desk'}. Tell me what you want to optimize for, and I’ll narrow it down.`,
+    text: `Here is the fastest path right now: food from ${foodSpot?.name ?? 'the nearest canteen'}, printing through ${printShop?.name ?? 'the print desk'}, and medical help via ${doctor?.doctorName ?? 'the campus doctor desk'}. Tell me what you want to optimize for and I will narrow it down.`,
     chips: ['Fastest overall', 'Only essentials', 'What is open now?'],
   };
 }
